@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="glass-panel" style="margin-bottom: 2rem;">
+    <h2>Find Available Food</h2>
+    <p>Browse fresh surplus food available at distribution points near you. Claim what you need and collect it securely.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+    {% if available_food %}
+        {% for food in available_food %}
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: var(--primary);">{{ food.type }}</h3>
+                    <p style="font-weight: 600; margin-bottom: 0.5rem;">Quantity: {{ food.quantity }} units</p>
+                    <p style="font-size: 0.875rem;">
+                        <strong>Location:</strong> {{ food.location.name }}<br>
+                        <span style="color: var(--text-light);">{{ food.location.location }}</span>
+                    </p>
+                    <p style="font-size: 0.875rem; margin-top: 0.5rem; color: var(--error);">
+                        <strong>Expires By:</strong> {{ food.expiry_time.strftime('%Y-%m-%d %H:%M') }}
+                    </p>
+                </div>
+                
+                <form method="POST" action="{{ url_for('claim_food', food_id=food.id) }}" style="margin-top: 1.5rem;">
+                    <button type="submit" class="btn-submit" style="margin-top: 0;">Claim Food</button>
+                </form>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 3rem;">
+            <p style="color: var(--text-light); font-size: 1.125rem;">
+                No surplus food is currently available. Please check back later.
+            </p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

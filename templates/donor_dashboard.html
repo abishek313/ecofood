@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <!-- Left Column: Add Donation Form -->
+    <div class="glass-panel">
+        <h3>Donate Surplus Food</h3>
+        <p style="margin-bottom: 1.5rem; font-size: 0.875rem;">Register excess food to be collected and distributed to those in need.</p>
+        
+        <form method="POST" action="{{ url_for('donor_dashboard') }}">
+            <div class="form-group">
+                <label for="type">Food Type / Description</label>
+                <input type="text" id="type" name="type" required placeholder="e.g., 20 loaves of bread, cooked vegetables">
+            </div>
+            
+            <div class="form-group">
+                <label for="quantity">Quantity (servings or units)</label>
+                <input type="number" id="quantity" name="quantity" required min="1" value="1">
+            </div>
+            
+            <div class="form-group">
+                <label for="distribution_point_id">Drop-off / Distribution Point</label>
+                <select id="distribution_point_id" name="distribution_point_id" required>
+                    {% for point in points %}
+                        <option value="{{ point.id }}">{{ point.name }} ({{ point.location }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
+                    <label for="expiry_date">Expiry Date</label>
+                    <input type="date" id="expiry_date" name="expiry_date" required>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <label for="expiry_time">Expiry Time</label>
+                    <input type="time" id="expiry_time" name="expiry_time" required>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn-submit">Register Donation</button>
+        </form>
+    </div>
+    
+    <!-- Right Column: Donation History -->
+    <div>
+        <h3 style="margin-bottom: 1.5rem;">Your Recent Donations</h3>
+        {% if donations %}
+            {% for donation in donations|reverse %}
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                            <h4>{{ donation.type }} (x{{ donation.quantity }})</h4>
+                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">
+                                <strong>Location:</strong> {{ donation.location.name }}<br>
+                                <strong>Expires:</strong> {{ donation.expiry_time.strftime('%Y-%m-%d %H:%M') }}
+                            </p>
+                        </div>
+                        <span class="badge {{ 'badge-available' if donation.status == 'Available' else 'badge-claimed' }}">
+                            {{ donation.status }}
+                        </span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="card" style="text-align: center; color: var(--text-light);">
+                You haven't made any donations yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Set min date bounds to today for date picker
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("expiry_date").setAttribute('min', today);
+    document.getElementById("expiry_date").value = today;
+</script>
+{% endblock %}

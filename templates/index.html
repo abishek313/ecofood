@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Smart Food Waste Integration</h1>
+    <p style="font-size: 1.25rem; max-width: 600px; margin: 1rem auto 2.5rem; color: var(--text-light);">
+        Connect surplus food from providers directly to people in need through our smart digital platform.
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('register') }}" class="btn-primary" style="font-size: 1.125rem; padding: 0.75rem 2rem;">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn-nav" style="font-size: 1.125rem; padding: 0.75rem 2rem; border: 1px solid var(--border); border-radius: 9999px;">Login</a>
+    </div>
+</div>
+
+<div class="dashboard-grid" style="margin-top: 3rem;">
+    <div class="card" style="text-align: center; padding: 2rem;">
+        <h2 style="color: var(--primary);">For Donors</h2>
+        <p>Easily register your excess food and reduce waste. Help the community by contributing surplus meals directly to distribution points.</p>
+    </div>
+    <div class="card" style="text-align: center; padding: 2rem;">
+        <h2 style="color: var(--secondary);">For Recipients</h2>
+        <p>View available food across the city in real-time. Securely claim what you need and collect it from our smart distribution nodes.</p>
+    </div>
+</div>
+{% endblock %}

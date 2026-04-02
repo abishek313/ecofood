@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-grid">
+    <div>
+        <h3 style="margin-bottom: 1.5rem;">Real-Time Inventory Overview</h3>
+        <div class="glass-panel" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                <span style="font-weight: 500;">Total Donations</span>
+                <span class="badge" style="background: var(--primary); color: white;">{{ inventory|length }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border);">
+                <span style="font-weight: 500;">Currently Available</span>
+                <span class="badge badge-available">
+                    {{ inventory|selectattr("status", "equalto", "Available")|list|length }}
+                </span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 500;">Claimed</span>
+                <span class="badge badge-claimed">
+                    {{ inventory|selectattr("status", "equalto", "Claimed")|list|length }}
+                </span>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom: 1.5rem; margin-top: 2rem;">Distribution Nodes</h3>
+        {% set grouped_inventory = inventory|groupby('location.name') %}
+        {% for location_name, items in grouped_inventory %}
+            <div class="card">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-dark);">{{ location_name }}</h4>
+                <p style="font-size: 0.875rem;">
+                    Available items: <strong>{{ items|selectattr("status", "equalto", "Available")|list|length }}</strong>
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div>
+        <h3 style="margin-bottom: 1.5rem;">Recent Transactions</h3>
+        <div class="glass-panel" style="padding: 1.5rem; max-height: 500px; overflow-y: auto;">
+            {% if transactions %}
+                {% for tx in transactions %}
+                    <div style="padding: 1rem; {{ 'border-bottom: 1px solid var(--border);' if not loop.last }}">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                            <div>
+                                <p style="font-size: 0.875rem; margin-bottom: 0.25rem;">
+                                    <strong>{{ tx.recipient.username }}</strong> claimed 
+                                    <strong>{{ tx.food.quantity }}x {{ tx.food.type }}</strong>
+                                </p>
+                                <p style="font-size: 0.75rem; color: var(--text-light);">
+                                    From: {{ tx.food.location.name }}
+                                </p>
+                            </div>
+                            <span style="font-size: 0.75rem; color: var(--text-light);">
+                                {{ tx.timestamp.strftime('%Y-%m-%d %H:%M') }}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="text-align: center; color: var(--text-light); font-size: 0.875rem;">No transactions recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

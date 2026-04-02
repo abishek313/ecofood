@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Food Waste Integration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{{ url_for('index') }}">EcoFood</a>
+        </div>
+        <div class="nav-links">
+            {% if current_user.is_authenticated %}
+                <span class="user-greeting">Welcome, {{ current_user.username }} ({{ current_user.role }})</span>
+                {% if current_user.role == 'Donor' %}
+                    <a href="{{ url_for('donor_dashboard') }}" class="btn-nav">Dashboard</a>
+                {% elif current_user.role == 'Recipient' %}
+                    <a href="{{ url_for('recipient_dashboard') }}" class="btn-nav">Dashboard</a>
+                {% elif current_user.role == 'Admin' %}
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn-nav">Dashboard</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn-nav btn-logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('index') }}" class="btn-nav nav-active">Home</a>
+                <a href="{{ url_for('login') }}" class="btn-nav">Login</a>
+                <a href="{{ url_for('register') }}" class="btn-primary">Register</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flashes">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        // Disappear flash messages after 3 seconds
+        setTimeout(() => {
+            const flashes = document.querySelectorAll('.flash');
+            flashes.forEach(flash => {
+                flash.style.opacity = '0';
+                setTimeout(() => flash.remove(), 500);
+            });
+        }, 3000);
+    </script>
+</body>
+</html>
